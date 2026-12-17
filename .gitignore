@@ -1,0 +1,22 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Cloudflare Wrangler
+/.wrangler/
+/.dev.vars
+worker-configuration.d.ts
+
+# Env files
+.env*
+!.env.example
+
+# Misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
