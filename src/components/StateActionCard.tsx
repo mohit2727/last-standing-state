@@ -41,6 +41,7 @@ export function StateActionCard({
   const [widgetError, setWidgetError] = useState<string | null>(null);
   const [waitingVerification, setWaitingVerification] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
+  const [executeTrigger, setExecuteTrigger] = useState(0);
   const pendingRef = useRef<PendingAction | null>(null);
 
   const canVote = state.isActive && !gameFinished && myVote === null;
@@ -72,6 +73,12 @@ export function StateActionCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
+  const requestVerification = () => {
+    if (waitingVerification) return;
+    setWaitingVerification(true);
+    setExecuteTrigger((n) => n + 1);
+  };
+
   const handleVoteClick = () => {
     if (!canVote || submitting !== null) return;
     if (token) {
@@ -86,7 +93,7 @@ export function StateActionCard({
       setResetTrigger((n) => n + 1);
     }
     pendingRef.current = { kind: "vote", stateCode: state.code, reason };
-    setWaitingVerification(true);
+    requestVerification();
   };
 
   const handleGuessClick = () => {
@@ -100,7 +107,7 @@ export function StateActionCard({
       setResetTrigger((n) => n + 1);
     }
     pendingRef.current = { kind: "guess", stateCode: state.code };
-    setWaitingVerification(true);
+    requestVerification();
   };
 
   const displayError = error || widgetError;
@@ -183,6 +190,7 @@ export function StateActionCard({
         <TurnstileSlot
           theme={theme === "dark" ? "light" : "dark"}
           resetTrigger={resetTrigger}
+          executeTrigger={executeTrigger}
           onToken={setToken}
           onError={(msg) => {
             setWidgetError(msg);
@@ -196,7 +204,7 @@ export function StateActionCard({
 
       {waitingVerification && !displayError && (
         <p className="card-status">
-          Waiting for Cloudflare verification check...
+          Verifying...
         </p>
       )}
 

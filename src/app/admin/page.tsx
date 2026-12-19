@@ -7,7 +7,10 @@ import {
   HourlyActivityChart,
   SecretBallotPanel,
 } from "@/components/admin/AdminCharts";
-import type { AdminMetricsPayload } from "@/lib/adminTypes";
+import type {
+  AdminMetricsPayload,
+  AdminResetResult,
+} from "@/lib/adminTypes";
 import { formatRelativeAge } from "@/lib/format";
 import {
   getStoredTheme,
@@ -32,6 +35,13 @@ export default function AdminPage() {
   const [activityFilter, setActivityFilter] = useState("");
   const [reasonsOnly, setReasonsOnly] = useState(false);
   const [moderatingId, setModeratingId] = useState<number | null>(null);
+  const [resetConfirm, setResetConfirm] = useState("");
+  const [clearTrafficOnReset, setClearTrafficOnReset] = useState(true);
+  const [resetting, setResetting] = useState(false);
+  const [resetStatus, setResetStatus] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const loadMetrics = useCallback(async (adminToken: string) => {
@@ -163,6 +173,54 @@ export default function AdminPage() {
       }
     } finally {
       setModeratingId(null);
+    }
+  };
+
+  const handleResetSeason = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token || resetConfirm.trim().toUpperCase() !== "RESET") return;
+    setResetting(true);
+    setResetStatus(null);
+    try {
+      const res = await fetch("/api/admin/reset", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          confirm: "RESET",
+          clearTraffic: clearTrafficOnReset,
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as
+        | AdminResetResult
+        | { error?: string };
+
+      if (!res.ok) {
+        setResetStatus({
+          kind: "err",
+          text:
+            (body as { error?: string }).error ||
+            `Reset failed (${res.status})`,
+        });
+        return;
+      }
+
+      const result = body as AdminResetResult;
+      setResetConfirm("");
+      setResetStatus({
+        kind: "ok",
+        text: `Fresh start ready on Day ${result.current_day}: cleared ${result.votes_cleared} votes, ${result.guesses_cleared} guesses, ${result.rounds_cleared} rounds, restored ${result.states_restored} states${clearTrafficOnReset ? `, cleared ${result.traffic_cleared} traffic days` : ""}.`,
+      });
+      await loadMetrics(token);
+    } catch {
+      setResetStatus({
+        kind: "err",
+        text: "Network error while resetting season data.",
+      });
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -477,6 +535,63 @@ export default function AdminPage() {
               </table>
             </div>
           )}
+        </section>
+
+        <section className="admin-card admin-danger-card">
+          <div className="admin-card-head">
+            <div>
+              <h3 className="admin-card-title">
+                Season Reset &amp; Fresh Start
+              </h3>
+              <p className="muted-copy">
+                Clear votes, guesses, rounds/days, and streaks to restart cleanly
+                from Day 1 starting today (UTC) with all 36 states &amp; UTs active.
+              </p>
+            </div>
+          </div>
+
+          <form className="admin-reset-form" onSubmit={handleResetSeason}>
+            <label className="admin-checkbox-label">
+              <input
+                type="checkbox"
+                checked={clearTrafficOnReset}
+                onChange={(e) => setClearTrafficOnReset(e.target.checked)}
+              />
+              <span>
+                Also clear visitor traffic &amp; daily visit analytics
+              </span>
+            </label>
+
+            <div className="admin-reset-row">
+              <input
+                type="text"
+                className="admin-input compact"
+                value={resetConfirm}
+                placeholder="Type RESET to confirm"
+                aria-label="Type RESET to confirm clearing game data"
+                onChange={(e) => setResetConfirm(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="admin-link-btn danger"
+                disabled={
+                  resetting || resetConfirm.trim().toUpperCase() !== "RESET"
+                }
+              >
+                {resetting ? "Clearing..." : "Clear data & start Day 1"}
+              </button>
+            </div>
+
+            {resetStatus && (
+              <p
+                className={
+                  resetStatus.kind === "ok" ? "admin-status-ok" : "card-error"
+                }
+              >
+                {resetStatus.text}
+              </p>
+            )}
+          </form>
         </section>
       </main>
     </div>

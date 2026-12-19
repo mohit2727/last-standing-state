@@ -34,6 +34,7 @@ export function GuessModal({
   const [widgetError, setWidgetError] = useState<string | null>(null);
   const [waitingVerification, setWaitingVerification] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
+  const [executeTrigger, setExecuteTrigger] = useState(0);
   const pendingCodeRef = useRef<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -61,6 +62,15 @@ export function GuessModal({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  // The widget unmounts on close, so drop any check that was in progress.
+  useEffect(() => {
+    if (open) return;
+    pendingCodeRef.current = null;
+    setToken(null);
+    setWidgetError(null);
+    setWaitingVerification(false);
+  }, [open]);
 
   if (!open) return null;
 
@@ -170,6 +180,7 @@ export function GuessModal({
             <TurnstileSlot
               theme={theme}
               resetTrigger={resetTrigger}
+              executeTrigger={executeTrigger}
               onToken={setToken}
               onError={(msg) => {
                 setWidgetError(msg);
@@ -182,7 +193,7 @@ export function GuessModal({
 
             {waitingVerification && !displayError && (
               <p className="card-status" style={{ textAlign: "center" }}>
-                Waiting for Cloudflare verification check...
+                Verifying...
               </p>
             )}
 
@@ -201,8 +212,13 @@ export function GuessModal({
                 if (token) {
                   void submitWithToken(pickedState.code, token);
                 } else {
+                  if (widgetError) {
+                    setWidgetError(null);
+                    setResetTrigger((n) => n + 1);
+                  }
                   pendingCodeRef.current = pickedState.code;
                   setWaitingVerification(true);
+                  setExecuteTrigger((n) => n + 1);
                 }
               }}
             >

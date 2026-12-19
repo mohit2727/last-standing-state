@@ -9,7 +9,7 @@ declare global {
           execution?: "render" | "execute";
           theme?: "light" | "dark" | "auto";
           callback?: (token: string) => void;
-          "error-callback"?: (errCode?: string) => void;
+          "error-callback"?: (errCode?: string) => boolean | void;
           "expired-callback"?: () => void;
           "timeout-callback"?: () => void;
         }

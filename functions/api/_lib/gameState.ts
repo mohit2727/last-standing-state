@@ -8,6 +8,7 @@ import type {
 } from "./types";
 
 const PUBLIC_STATE_CACHE_URL = "https://lss-internal.cache/api/public-state-v1";
+export const PUBLIC_FEED_CACHE_URL = "https://lss-internal.cache/api/public-feed-v1";
 
 export interface PublicGameSnapshot {
   game: {
@@ -63,6 +64,18 @@ export async function invalidatePublicStateCache(): Promise<void> {
   try {
     const cache = caches.default;
     await cache.delete(PUBLIC_STATE_CACHE_URL);
+  } catch {
+    // Ignore cache API errors in unsupported local environments
+  }
+}
+
+export async function invalidateAllPublicCaches(): Promise<void> {
+  try {
+    const cache = caches.default;
+    await Promise.all([
+      cache.delete(PUBLIC_STATE_CACHE_URL),
+      cache.delete(PUBLIC_FEED_CACHE_URL),
+    ]);
   } catch {
     // Ignore cache API errors in unsupported local environments
   }

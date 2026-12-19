@@ -85,6 +85,9 @@ export default function HomePage() {
         const next = await fetchGameState(devId, trackVisit);
         setGameState(next);
         setLoadError(null);
+        if (next.day === 1 && !next.last && getSeenRevealDay() > 0) {
+          setSeenRevealDay(0);
+        }
         if (next.last && next.last.day > getSeenRevealDay()) {
           setRevealModalOpen(true);
         }

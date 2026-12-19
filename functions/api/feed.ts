@@ -1,8 +1,7 @@
 import { isValidUuid, jsonResponse } from "./_lib/crypto";
+import { PUBLIC_FEED_CACHE_URL } from "./_lib/gameState";
 import { createAdminClient } from "./_lib/supabase";
 import type { Env } from "./_lib/types";
-
-const FEED_CACHE_URL = "https://lss-internal.cache/api/public-feed-v1";
 
 interface FeedPayload {
   items: Array<{
@@ -46,7 +45,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
     try {
       const cache = caches.default;
-      const cached = await cache.match(FEED_CACHE_URL);
+      const cached = await cache.match(PUBLIC_FEED_CACHE_URL);
       if (cached) {
         const cachedData = (await cached.json()) as FeedPayload;
         return jsonResponse(cachedData);
@@ -118,7 +117,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       const cache = caches.default;
       context.waitUntil(
         cache.put(
-          FEED_CACHE_URL,
+          PUBLIC_FEED_CACHE_URL,
           new Response(JSON.stringify(payload), {
             headers: {
               "Content-Type": "application/json",

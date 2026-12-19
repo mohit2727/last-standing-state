@@ -78,3 +78,16 @@ export interface AdminMetricsPayload {
   top_origins: AdminOriginPoint[];
   recent_activity: AdminRecentActivity[];
 }
+
+export interface AdminResetResult {
+  ok: boolean;
+  current_day: number;
+  starts_on: string;
+  votes_cleared: number;
+  guesses_cleared: number;
+  rounds_cleared: number;
+  streaks_cleared: number;
+  states_restored: number;
+  visitors_cleared: number;
+  traffic_cleared: number;
+}

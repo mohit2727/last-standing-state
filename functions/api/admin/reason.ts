@@ -1,5 +1,6 @@
 import { jsonResponse } from "../_lib/crypto";
 import { requireAdminAuth } from "../_lib/adminAuth";
+import { invalidateAllPublicCaches } from "../_lib/gameState";
 import { createAdminClient } from "../_lib/supabase";
 import type { Env } from "../_lib/types";
 
@@ -26,6 +27,8 @@ export const onRequestDelete: PagesFunction<Env> = async (context) => {
       console.error("Reason moderation delete error:", error);
       return jsonResponse({ error: "Failed to clear vote reason." }, 500);
     }
+
+    context.waitUntil(invalidateAllPublicCaches());
 
     return jsonResponse({ ok: true, id: voteId });
   } catch (err) {
