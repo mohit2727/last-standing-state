@@ -366,6 +366,44 @@ export default function HomePage() {
         />
       </main>
 
+      <a
+        href="https://mohitacharya.pages.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="made-by-fab"
+        aria-label="Made by Mohit Acharya — open personal portfolio in a new tab"
+        title="Mohit Acharya · mohitacharya.pages.dev"
+      >
+        <span className="made-by-logo" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 18V6l5.5 7L15 6v12"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="19.5" cy="16.5" r="2" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="made-by-text">Made by</span>
+        <svg
+          className="made-by-arrow"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17L17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      </a>
+
       <ReasonsDrawer
         open={reasonsOpen}
         reasons={feed.reasons}
